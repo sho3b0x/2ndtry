@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shane Morton — Mechanical Engineering</title>
 <meta name="description" content="Shane W. Morton — BS Mechanical Engineering, University of Colorado Boulder. Engineering projects, writing, and video work.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230E3E8F'/%3E%3Cpath d='M6 8h12v9H6z' fill='%23fff'/%3E%3Cpath d='M6 8l3-3h6l3 3' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23111111'/%3E%3Cpath d='M6 8h12v9H6z' fill='%23FFC700'/%3E%3Cpath d='M6 8l3-3h6l3 3' fill='none' stroke='%23FFC700' stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 
@@ -15,14 +16,15 @@
   
 <header class="taskbar">
   <div class="taskbar__inner">
-    <a class="taskbar__brand" href="index.html">
+    <a class="taskbar__brand" href="index.html" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>
       Shane Morton
     </a>
-    <ul class="taskbar__links" role="list">
-      <li><a class="taskbar__link" href="index.html" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-        Home</a></li>
+    <button class="taskbar__toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span>Menu</span>
+    </button>
+    <ul class="taskbar__links" id="site-nav" role="list">
       <li><a class="taskbar__link" href="assets/docs/Shane-Morton-Resume.pdf" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
         Resume (PDF)</a></li>
@@ -32,9 +34,9 @@
       <li><a class="taskbar__link" href="projects.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2-2z"/></svg>
         Projects</a></li>
-      <li><a class="taskbar__link" href="video.html">
+      <li><a class="taskbar__link" href="media.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h5.5"/><path d="M8 7.5l4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none"/><path d="M12 19l.57-2.97 6.01-6.01 2.4 2.4-6.01 6.01z"/><path d="M12.57 16.03l2.4 2.4"/></svg>
-        Video/Writing</a></li>
+        Media</a></li>
       <li><a class="taskbar__link" href="https://www.linkedin.com/in/shane-morton247" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.01M11 17v-4a2 2 0 014 0v4M11 13v4"/></svg>
         LinkedIn</a></li>
@@ -69,29 +71,6 @@
   </section>
 
   <section class="container" id="coursework">
-    <style>
-      #coursework .coursework__list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1.25rem 1.5rem;
-        align-items: start;
-      }
-      #coursework .coursework__list li {
-        margin: 0;
-        padding: 0;
-        line-height: 1.4;
-      }
-      #coursework .coursework__list strong {
-        display: block;
-        margin-bottom: 0.25rem;
-      }
-      @media (max-width: 800px) {
-        #coursework .coursework__list { grid-template-columns: 1fr; }
-      }
-    </style>
     <div class="win coursework-window">
       <div class="win__titlebar">
         <span class="win__titlebar-icon"></span>
@@ -99,7 +78,7 @@
         <span class="win__controls">
         </span>
       </div>
-      <div class="win__body" style="display:block;">
+      <div class="win__body">
         <ul class="coursework__list">
           <li>
             <strong>MCEN 3025 - Component Design:</strong>
@@ -132,6 +111,7 @@
           <li>
             <strong>MCEN 2024 - Materials Science:</strong>
             Experimented with and analyzed complex polymer and steel materials.
+          </li>
         </ul>
       </div>
     </div>
@@ -155,20 +135,7 @@
         </div>
       </a>
 
-      <a class="trifold__card" href="projects.html">
-        <div class="win">
-          <div class="trifold__media"><!--
-            <img src="assets/img/switch2-exploded-render.png" alt="Exploded SolidWorks render of the Nintendo Switch 2 CAD model"> -->
-          </div>
-          <div class="trifold__body">
-            <div class="trifold__kicker">Engineering</div>
-            <div class="trifold__title">Placeholder</div>
-            <p class="trifold__desc">This site is currently being updated.</p>
-          </div>
-        </div>
-      </a>
-
-      <a class="trifold__card" href="video.html">
+      <a class="trifold__card" href="media.html">
         <div class="win">
           <div class="trifold__media trifold__media--placeholder">
             <img src="assets/img/summereditthumbnail.jpg" alt="Summer Edit 2026 Thumbnail">
@@ -185,29 +152,6 @@
   </section>
 
  <section class="container" id="skills">
-    <style>
-      #skills .skills__list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1.25rem 1.5rem;
-        align-items: start;
-      }
-      #skills .skills__list li {
-        margin: 0;
-        padding: 0;
-        line-height: 1.4;
-      }
-      #skills .skills__list strong {
-        display: block;
-        margin-bottom: 0.25rem;
-      }
-      @media (max-width: 800px) {
-        #skills .skills__list { grid-template-columns: 1fr; }
-      }
-    </style>
     <div class="win skills-window">
       <div class="win__titlebar">
         <span class="win__titlebar-icon"></span>
@@ -215,7 +159,7 @@
         <span class="win__controls">
         </span>
       </div>
-      <div class="win__body" style="display:block;">
+      <div class="win__body">
         <ul class="skills__list">
           <li>
             <strong>CAD / Design:</strong>
@@ -245,5 +189,6 @@
   <p>&copy; 2026 Shane W. Morton. All rights reserved.</p>
 </footer>
 
+<script src="assets/js/script.js"></script>
 </body>
 </html>

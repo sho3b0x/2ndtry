@@ -47,7 +47,7 @@
   /* -- ink -- */
   --ink:        #111111;
   --ink-muted:  #4A4A44;
-  --ink-soft:   #7A7A70;
+  --ink-soft:   #66665C;
 
   /* -- primary accent (brand tab, accent button, kickers) -- */
   --accent:       #FFC700;
@@ -78,6 +78,24 @@
 
   --content-w: 1080px;
   --font: Tahoma, "Segoe UI", Verdana, Arial, sans-serif;
+
+  /* -- spacing scale (use these instead of one-off rem values) -- */
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* -- fluid type (scales smoothly from phone to desktop) -- */
+  --fs-h1:   clamp(1.75rem, 1.35rem + 2vw, 2.5rem);
+  --fs-h2:   clamp(1.25rem, 1.1rem + .75vw, 1.5rem);
+  --fs-lead: clamp(1rem, .95rem + .25vw, 1.1rem);
+
+  /* -- minimum comfortable tap target -- */
+  --tap: 44px;
+  --nav-h: 38px;   /* height shared by every nav button */
 
   /* -- legacy names (in case any HTML still uses them) -- */
   --accent-green:      var(--accent);
@@ -112,7 +130,12 @@
 
 *, *::before, *::after{ box-sizing: border-box; }
 
-html{ scroll-behavior: smooth; }
+html{
+  scroll-behavior: smooth;
+  /* Solid dark base so the overscroll bounce and any area outside the
+     body never shows white. Matches the body gradient's middle stop. */
+  background-color: var(--sky-mid);
+}
 
 body{
   margin: 0;
@@ -125,7 +148,10 @@ body{
     radial-gradient(ellipse 45% 22% at 82% 18%, var(--cloud-2) 0%, transparent 60%),
     radial-gradient(ellipse 50% 24% at 60% 4%,  var(--cloud-3) 0%, transparent 60%),
     linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 38%, var(--sky-bottom) 100%);
-  background-attachment: fixed;
+}
+/* Fixed backgrounds jank or get ignored on iOS Safari; only pin on desktop. */
+@media (min-width: 901px) and (hover: hover){
+  body{ background-attachment: fixed; }
 }
 
 ::selection{ background: var(--highlight); color: var(--on-highlight); }
@@ -139,9 +165,10 @@ h1, h2, h3{
   font-weight: 700;
   color: var(--ink);
 }
-h1{ font-size: 2.1rem; letter-spacing: .2px; }
-h2{ font-size: 1.4rem; }
-h3{ font-size: 1.05rem; }
+h1, h2, h3{ text-wrap: balance; overflow-wrap: anywhere; }
+h1{ font-size: var(--fs-h1); line-height: 1.15; letter-spacing: .2px; }
+h2{ font-size: var(--fs-h2); line-height: 1.25; }
+h3{ font-size: 1.05rem; line-height: 1.3; }
 p{ margin: 0 0 1em; color: var(--ink-muted); }
 p:last-child{ margin-bottom: 0; }
 
@@ -152,7 +179,10 @@ li + li{ margin-top: .35em; }
 .container{
   max-width: var(--content-w);
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding-inline: max(var(--space-4), env(safe-area-inset-left)) max(var(--space-4), env(safe-area-inset-right));
+}
+@media (min-width: 600px){
+  .container{ padding-inline: var(--space-5); }
 }
 
 :focus-visible{
@@ -165,8 +195,7 @@ li + li{ margin-top: .35em; }
    ========================================================= */
 
 .taskbar{
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 100;
   background: linear-gradient(180deg, var(--chrome-1) 0%, var(--chrome-2) 100%);
   border-bottom: 1px solid var(--chrome-line);
@@ -176,11 +205,52 @@ li + li{ margin-top: .35em; }
 .taskbar__inner{
   max-width: var(--content-w);
   margin: 0 auto;
-  padding: .55rem 1.25rem;
+  padding: var(--space-2) max(var(--space-3), env(safe-area-inset-right)) var(--space-2) max(var(--space-3), env(safe-area-inset-left));
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: var(--space-2);
+}
+
+/* Phones: brand on the left, Menu button on the right, links collapse
+   into a dropdown row. The bar stays compact (one row) and is sticky. */
+.taskbar{ position: sticky; top: 0; }
+.taskbar__inner{ justify-content: space-between; }
+
+.taskbar__toggle{
+  display: none;               /* shown below, only when JS is available */
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 .75rem;
+  border-radius: 4px;
+  border: 1px solid rgba(var(--shadow-rgb), .4);
+  background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 60%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  color: var(--on-chrome);
+  font-family: var(--font);
+  font-size: .9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.taskbar__toggle svg{ width: 18px; height: 18px; }
+.js .taskbar__toggle{ display: inline-flex; }
+.taskbar__toggle[aria-expanded="true"]{
+  background: linear-gradient(180deg, var(--highlight-light) 0%, var(--highlight) 100%);
+  border-color: var(--highlight-edge);
+  color: var(--on-highlight);
+}
+
+/* With JS, links start collapsed on phones and open via the toggle. */
+.js .taskbar__links{ display: none; flex: 1 1 100%; }
+.js .taskbar__links.is-open{ display: grid; }
+
+@media (min-width: 801px){
+  .taskbar__inner{ flex-wrap: nowrap; justify-content: center; padding-inline: 1.25rem; }
+  .taskbar__toggle,
+  .js .taskbar__toggle{ display: none; }
+  .js .taskbar__links{ display: flex; flex: 0 1 auto; }
 }
 
 .taskbar__brand{
@@ -188,14 +258,15 @@ li + li{ margin-top: .35em; }
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  padding: .4rem .75rem;
+  padding: 0 .75rem;
+  min-height: var(--nav-h);
   border-radius: 4px;
   background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dark) 100%);
   border: 1px solid var(--accent-edge);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 4px rgba(0,0,0,.2);
   color: var(--on-accent);
   font-weight: 700;
-  font-size: .95rem;
+  font-size: .9rem;
   text-decoration: none;
   text-shadow: 0 1px 0 rgba(255,255,255,.35);
   white-space: nowrap;
@@ -204,32 +275,46 @@ li + li{ margin-top: .35em; }
 
 .taskbar__links{
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: .4rem;
+  justify-content: center;
+  gap: var(--space-2);
   list-style: none;
   margin: 0;
   padding: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.taskbar__links::-webkit-scrollbar{ display: none; }
+.taskbar__links li{ margin: 0; }
+/* Phones: links form an even two-column grid of equal-size buttons. */
+@media (max-width: 800px){
+  .taskbar__links{ display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; }
+  .taskbar__links li:last-child:nth-child(odd){ grid-column: 1 / -1; }
+  .taskbar__link{ width: 100%; justify-content: center; }
+}
+@media (min-width: 801px){
+  .taskbar__links{ flex-wrap: nowrap; gap: .4rem; }
+}
 
 .taskbar__link{
   display: inline-flex;
   align-items: center;
   gap: .35rem;
   white-space: nowrap;
-  padding: .45rem .65rem;
+  padding: 0 .75rem;
+  min-height: var(--nav-h);
   border-radius: 4px;
   border: 1px solid rgba(var(--shadow-rgb), .4);
   background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 60%);
   color: var(--on-chrome-soft);
-  font-size: .82rem;
+  font-size: .85rem;
   font-weight: 600;
   text-decoration: none;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
 }
 .taskbar__link svg{ width: 14px; height: 14px; flex: 0 0 auto; }
+/* Touch screens: bigger targets for nav links and buttons */
+@media (pointer: coarse){
+  .taskbar__brand, .taskbar__link, .btn{ min-height: var(--tap); }
+}
 .taskbar__link:hover{
   background: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.05) 60%);
 }
@@ -337,7 +422,10 @@ button.win__titlebar{ cursor: pointer; }
 }
 
 .win__body{
-  padding: 1.5rem;
+  padding: var(--space-4);
+}
+@media (min-width: 601px){
+  .win__body{ padding: var(--space-5); }
 }
 
 /* =========================================================
@@ -345,7 +433,7 @@ button.win__titlebar{ cursor: pointer; }
    ========================================================= */
 
 .page-hero{
-  padding: 2.75rem 0 1.5rem;
+  padding-block: var(--space-6) var(--space-4);
   color: var(--on-sky);
 }
 .page-hero h1{
@@ -357,14 +445,14 @@ button.win__titlebar{ cursor: pointer; }
   max-width: 62ch;
 }
 
-main{ display: block; padding-bottom: 3.5rem; }
+main{ display: block; padding-bottom: var(--space-7); }
 
 /* =========================================================
    Homepage — hero
    ========================================================= */
 
 .hero{
-  padding: 3rem 0 2rem;
+  padding-block: var(--space-6) var(--space-5);
   text-align: left;
   color: var(--on-sky);
 }
@@ -380,13 +468,13 @@ main{ display: block; padding-bottom: 3.5rem; }
   margin-bottom: .9rem;
 }
 .hero h1{
-  font-size: 2.5rem;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3rem);
   color: var(--on-sky);
   text-shadow: 0 2px 8px rgba(var(--shadow-rgb), .45);
   margin-bottom: .3rem;
 }
 .hero p{
-  font-size: 1.05rem;
+  font-size: var(--fs-lead);
   color: var(--on-sky-soft);
   max-width: 60ch;
 }
@@ -395,52 +483,93 @@ main{ display: block; padding-bottom: 3.5rem; }
    About section
    ========================================================= */
 
-#about{ padding-bottom: 1rem; }
+#about{ padding-bottom: var(--space-4); }
 
 .about-window .win__body{
   display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 2rem;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
   align-items: start;
+}
+@media (min-width: 701px){
+  .about-window .win__body{
+    grid-template-columns: 220px 1fr;
+    gap: var(--space-6);
+  }
 }
 .about__photo{
   width: 100%;
+  max-width: 220px;
+  margin-inline: auto;
   border-radius: 5px;
   border: 4px solid var(--frame);
   box-shadow: 0 6px 16px rgba(var(--shadow-rgb), .25);
 }
 .about__content :is(h2,h3){ color: var(--ink); }
 
-@media (max-width: 700px){
-  .about-window .win__body{
-    grid-template-columns: 1fr;
-  }
-  .about__photo{ max-width: 220px; margin: 0 auto; }
+/* =========================================================
+   Coursework + skills lists (definition-style grids)
+   ========================================================= */
+
+.coursework__list,
+.skills__list{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4) var(--space-5);
+  align-items: start;
+}
+@media (min-width: 641px){
+  .coursework__list,
+  .skills__list{ grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 901px){
+  .coursework__list{ grid-template-columns: repeat(3, 1fr); }
+}
+.coursework__list li,
+.skills__list li{
+  margin: 0;
+  padding: 0;
+  line-height: 1.4;
+}
+.coursework__list strong,
+.skills__list strong{
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+@media (min-width: 701px){
+  .about__photo{ max-width: none; margin-inline: 0; }
 }
 
 /* =========================================================
    Trifold — featured work grid
    ========================================================= */
 
-.trifold{ padding: 2.5rem 0 3rem; }
+.trifold{ padding-block: var(--space-6) var(--space-7); }
 .trifold > h2{
   color: var(--on-sky);
   text-shadow: 0 2px 6px rgba(var(--shadow-rgb), .4);
 }
 .trifold__grid{
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
 }
-@media (max-width: 800px){
-  .trifold__grid{ grid-template-columns: 1fr; }
+@media (min-width: 801px){
+  .trifold__grid{ grid-template-columns: repeat(2, 1fr); }
 }
 
-.trifold__card{ text-decoration: none; display: block; }
+.trifold__card{ text-decoration: none; display: flex; }
+.trifold__card .win{ flex: 1; }
 .trifold__card .win{ transition: transform .15s ease, box-shadow .15s ease; }
-.trifold__card:hover .win{
-  transform: translateY(-3px);
+.trifold__card:is(:hover, :focus-visible) .win{
   box-shadow: 0 20px 36px rgba(var(--shadow-rgb), .3), 0 4px 10px rgba(var(--shadow-rgb), .2);
+}
+@media (hover: hover){
+  .trifold__card:hover .win{ transform: translateY(-3px); }
 }
 
 .trifold__media{
@@ -499,14 +628,13 @@ main{ display: block; padding-bottom: 3.5rem; }
 
 .project__layout{
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.75rem;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
   align-items: start;
 }
-.project__layout--reverse .project__media{ order: 2; }
-@media (max-width: 780px){
-  .project__layout, .project__layout--reverse .project__media{ order: initial; }
-  .project__layout{ grid-template-columns: 1fr; }
+@media (min-width: 781px){
+  .project__layout{ grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+  .project__layout--reverse .project__media{ order: 2; }
 }
 
 .project__media img{
@@ -527,6 +655,17 @@ main{ display: block; padding-bottom: 3.5rem; }
   gap: 1rem;
   padding: 1.25rem 1.5rem;
   margin-bottom: 2rem;
+}
+.portfolio-cta__icon{
+  background: var(--accent-dark);
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+}
+.portfolio-cta__text{
+  margin: 0;
+  flex: 1;
+  color: var(--ink);
 }
 
 /* =========================================================
@@ -566,7 +705,10 @@ main{ display: block; padding-bottom: 3.5rem; }
   transition: max-height .3s ease;
 }
 .accordion-panel__inner{
-  padding: 1.5rem;
+  padding: var(--space-4);
+}
+@media (min-width: 601px){
+  .accordion-panel__inner{ padding: var(--space-5); }
 }
 .accordion-meta{
   font-size: .85rem;
@@ -577,6 +719,8 @@ main{ display: block; padding-bottom: 3.5rem; }
 
 @media (prefers-reduced-motion: reduce){
   .accordion-panel{ transition: none; }
+  .trifold__card .win{ transition: none; }
+  .trifold__card:hover .win{ transform: none; }
   html{ scroll-behavior: auto; }
 }
 
@@ -593,11 +737,11 @@ main{ display: block; padding-bottom: 3.5rem; }
 
 .video-grid{
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
 }
-@media (max-width: 900px){
-  .video-grid{ grid-template-columns: 1fr; }
+@media (min-width: 901px){
+  .video-grid{ grid-template-columns: repeat(3, 1fr); }
 }
 
 .video-embed{
